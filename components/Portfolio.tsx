@@ -321,11 +321,11 @@ export default function Portfolio() {
   // gerak: unsur muncul dari buram saat terlihat, garis linimasa terisi, menu menandai bagian aktif
   useEffect(() => {
     const html = document.documentElement
+    // intro dan animasi selalu tampil (permintaan pemilik); intro dilewati hanya bila membuka langsung ke tengah halaman
     const paksa = new URLSearchParams(location.search).has('intro')
-    const diam = !paksa && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (diam || (!paksa && (window.scrollY > 40 || location.hash))) setMuat(false)
+    if (!paksa && (window.scrollY > 40 || location.hash)) setMuat(false)
     let io: IntersectionObserver | null = null
-    if (!diam) {
+    {
       html.classList.add('gerak')
       io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('tampak'); io!.unobserve(e.target) } }), { threshold: 0.12 })
       document.querySelectorAll('.muncul').forEach((el) => io!.observe(el))

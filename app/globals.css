@@ -194,7 +194,6 @@ footer { padding: 1.5rem 1rem 5rem; text-align: center; font-size: 12px; color: 
 .gerak main:not(.tahan) .muncul.tampak { opacity: 1; translate: 0 0; filter: none; }
 .gerak .folder a i { transition: translate 0.5s cubic-bezier(0.3, 1.8, 0.5, 1) 0.5s, opacity 0.2s 0.5s; translate: -20px -40px; opacity: 0; }
 .gerak .folder .tampak a i { translate: 0 0; opacity: 1; }
-@media (prefers-reduced-motion: reduce) { html:not(.gerak) { scroll-behavior: auto; } html:not(.gerak) .muat { display: none; } }
 
 /* ───── HP dan tablet ───── */
 @media screen and (max-width: 900px) {
@@ -471,7 +470,6 @@ mark { display: inline-block; background: #1668ae; color: #fff; padding: 0 0.28e
 @keyframes lepas-atas { to { translate: -6vw -75vh; rotate: -7deg; } }
 @keyframes lepas-bawah { to { translate: 6vw 75vh; rotate: -7deg; } }
 @keyframes beres { to { visibility: hidden; } }
-@media (prefers-reduced-motion: reduce) { html:not(.gerak) .pembuka { display: none; } }
 
 /* ───── sentuhan gen z, tetap biru muda dan putih ───── */
 .tempel { position: absolute; z-index: 3; font: 400 1.1rem var(--tulis), cursive; background: #fff; color: #1668ae; border: 2.5px solid #16324a; border-radius: 12px; padding: 6px 14px; box-shadow: 4px 4px 0 #7cc7f7; white-space: nowrap; }
