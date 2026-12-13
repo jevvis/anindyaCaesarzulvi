@@ -650,3 +650,9 @@ footer.tutup a { margin-top: 0.8rem; background: #fff; color: #1668ae; font-weig
   .ajak > div { padding-bottom: 90px; }
   .panggung { width: 400px; height: 560px; aspect-ratio: auto; }
 }
+
+/* hard skill lebih banyak: dua kolom supaya kedua kartu seimbang */
+@media screen and (min-width: 901px) { .keahlian .dua-kartu { grid-template-columns: 0.8fr 1.2fr; } .keahlian .kartu:last-child .daftar-skill { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; } }
+@media print { .keahlian .dua-kartu { grid-template-columns: 0.8fr 1.2fr; } .keahlian .kartu:last-child .daftar-skill { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; } .keahlian h4 { margin: 0.7rem 0 0.3rem; } }
+
+@media print { .pembuka { display: none !important; } }

@@ -172,6 +172,8 @@ function Halaman({ t }: { t: T; cetak: () => void }) {
             <ul className="daftar-skill">{d.soft.map((s) => <li key={s}>{s}</li>)}</ul>
             <h4>{t(d.ui.digital)}</h4>
             <ul className="chip">{d.digital.map(([n, ikon]) => <li key={n}>{ikon && <img src={ikon} alt="" />}{n}</li>)}</ul>
+            <h4>{t(d.ui.language)}</h4>
+            <ul className="chip">{d.languages.map((x) => <li key={x.en}>{t(x)}</li>)}</ul>
           </article>
           <article className="kartu muncul" style={tunda(130)}>
             <h3>{t(d.ui.hard)}</h3>
