@@ -17,7 +17,7 @@ h1, h2, h3, h4 { line-height: 1.15; }
 .menu nav a { padding: 7px 12px; border-radius: 999px; color: var(--redup); transition: background-color 0.25s, color 0.25s; }
 .menu nav a.aktif { background: var(--biru); color: #fff; font-weight: 600; }
 .menu button { background: none; border: 1px solid var(--tepi); border-radius: 999px; min-width: 36px; height: 34px; padding: 0 10px; font-weight: 600; }
-.menu button.pdf { background: var(--biru); border-color: var(--biru); color: #fff; }
+.menu a.pdf { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 34px; padding: 0 10px; border-radius: 999px; background: var(--biru); color: #fff; font-weight: 600; }
 .menu .burger { display: none; font-size: 20px; }
 
 /* ───── dasar bagian ───── */
@@ -217,7 +217,7 @@ footer { padding: 1.5rem 1rem 5rem; text-align: center; font-size: 12px; color: 
 }
 @media screen and (max-width: 560px) {
   .menu { padding-left: 16px; gap: 5px; }
-  .menu button { min-width: 32px; padding: 0 7px; }
+  .menu button, .menu a.pdf { min-width: 32px; padding: 0 7px; }
   .kotak-kotak { columns: 1; }
   .rinci { grid-template-columns: minmax(0, 1fr); }
   .karya, .panitia, .sertifikat ul { grid-template-columns: minmax(0, 1fr); }
@@ -343,7 +343,7 @@ form button { background: #1668ae; color: #fff; }
 }
 @media screen and (max-width: 560px) {
   .menu a.cv { padding: 6px 9px; }
-  .menu button { min-width: 30px; }
+  .menu button, .menu a.pdf { min-width: 30px; }
   .sertifikat ul { grid-template-columns: minmax(0, 1fr); }
   .sertifikat li a { height: 240px; }
 }

@@ -43,7 +43,7 @@ const Nama = () => (
   <>{d.profile.first} <mark>{d.profile.nick}</mark> {d.profile.last}</>
 )
 
-function Halaman({ t }: { t: T; cetak: () => void }) {
+function Halaman({ t }: { t: T }) {
   return (
     <>
       <Bagian id="beranda" className="beranda">
@@ -360,13 +360,6 @@ export default function Portfolio() {
   }, [muat])
 
   const gantiBahasa = () => { const n = lang === 'id' ? 'en' : 'id'; setLang(n); localStorage.setItem('lang', n); document.documentElement.lang = n }
-  const cetak = () => {
-    const judul = document.title
-    document.title = `Portofolio-${d.profile.name.replace(/\s+/g, '-')}-${lang.toUpperCase()}`
-    window.addEventListener('afterprint', () => { document.title = judul }, { once: true })
-    window.print()
-  }
-
   return (
     <>
       {muat && <Pembuka t={t} tutup={() => setMuat(false)} />}
@@ -376,12 +369,12 @@ export default function Portfolio() {
           {NAV.map(([id, l]) => <a key={id} href={`#${id}`} className={aktif === id ? 'aktif' : ''} onClick={() => setMenu(false)}>{t(l)}</a>)}
         </nav>
         <button type="button" onClick={gantiBahasa} aria-label="Ganti bahasa / Switch language">{lang === 'id' ? 'EN' : 'ID'}</button>
-        <button type="button" className="pdf" onClick={cetak} title={t(d.ui.pdf)}>PDF</button>
+        <a className="pdf" href={`/Portofolio-Anindya-Caesar-Zulvi-${lang.toUpperCase()}.pdf`} download title={t(d.ui.pdf)}>PDF</a>
         <a className="cv" href={d.profile.cv} download>CV ↓</a>
         <button type="button" className="burger" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>≡</button>
       </header>
       <main className={muat ? 'tahan' : ''}>
-        <Halaman t={t} cetak={cetak} />
+        <Halaman t={t} />
         <footer className="tutup">
           <p className="tutup-nama">{d.profile.nick}.</p>
           <p>{d.profile.name} · {t(d.profile.role)} · {d.profile.year}</p>
