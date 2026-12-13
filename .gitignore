@@ -1,0 +1,11 @@
+node_modules
+.next
+*.log
+*.tsbuildinfo
+next-env.d.ts
+gemini-raw
+docs/slide-notes.md
+.env*.local
+.vercel
+docs/
+cek/
