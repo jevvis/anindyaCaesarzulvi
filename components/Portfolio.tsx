@@ -1,7 +1,7 @@
 'use client'
 
 /* eslint-disable @next/next/no-img-element */
-import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import * as d from '@/lib/data'
 
 type Lang = 'id' | 'en'
@@ -9,371 +9,384 @@ type T = (v: d.L) => string
 
 const img = (n: string) => `/galeri/${n}.jpg`
 const tunda = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
+const NAV: [string, d.L][] = [['beranda', d.ui.home], ['tentang', d.ui.about], ['pendidikan', d.ui.edu], ['magang', d.ui.intern], ['kerja', d.ui.work], ['keahlian', d.ui.skills], ['kampus', d.ui.campus], ['prestasi', d.ui.award], ['sertifikat', d.ui.certs], ['kontak', d.ui.contact]]
 
-/** huruf muncul satu per satu; indeks di `at` dibuat "pecah" (separuh atas dan bawah digeser, seperti piksel) */
-function Huruf({ text, at = [], mulai = 0 }: { text: string; at?: number[]; mulai?: number }) {
-  let i = -1
+const Bunga = ({ className }: { className: string }) => (
+  <svg className={`bunga ${className}`} viewBox="0 0 100 100" aria-hidden="true">
+    {[0, 60, 120, 180, 240, 300].map((r) => <ellipse key={r} cx="50" cy="24" rx="15" ry="23" transform={`rotate(${r} 50 50)`} />)}
+    <circle cx="50" cy="50" r="9" />
+  </svg>
+)
+const Kilau = ({ className }: { className: string }) => (
+  <svg className={`kilau ${className}`} viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0c2 13 7 18 20 20-13 2-18 7-20 20-2-13-7-18-20-20C13 18 18 13 20 0z" /></svg>
+)
+
+function Judul({ kecil, children }: { kecil: string; children: ReactNode }) {
   return (
-    <span aria-hidden="true">
-      {text.split(' ').map((kata, w) => {
-        if (w) i++ // spasi ikut dihitung
-        return (
-          <Fragment key={w}>
-            {w > 0 && ' '}
-            <span className="kata">
-              {kata.split('').map((c) => {
-                i++
-                return <span key={i} className={at.includes(i) ? 'h pecah' : 'h'} data-c={c} style={{ '--i': mulai + i } as CSSProperties}>{c}</span>
-              })}
-            </span>
-          </Fragment>
-        )
-      })}
-    </span>
+    <header className="judul muncul">
+      <p>{kecil}</p>
+      <h2>{children}</h2>
+    </header>
   )
 }
 
-const Kursor = ({ className = '' }: { className?: string }) => (
-  <svg className={`kursor ${className}`} viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">
-    <path d="M1 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H6v1h1v2H5v-2H4v1H3v1H1z" fill="#fff" />
-  </svg>
-)
-
-/** satu bagian situs; di PDF menjadi satu halaman 16:9 */
-function Hal({ id, t, children, className = '', sudut = true, kepala = true }: { id: string; t: T; children: ReactNode; className?: string; sudut?: boolean; kepala?: boolean }) {
+function Bagian({ id, children, className = '' }: { id: string; children: ReactNode; className?: string }) {
   return (
-    <section id={id} className={`hal ${className}`}>
-      {sudut && (<><i className="titik kanan-atas" /><i className="titik kiri-bawah" /></>)}
-      {kepala && (<div className="kepala"><span>{t(d.ui.kicker)}</span><b>{d.profile.year}</b></div>)}
+    <section id={id} className={`bagian ${className}`}>
       <div className="isi">{children}</div>
     </section>
   )
 }
 
-function Bidang({ id, t, no, children }: { id: string; t: T; no: string; children: ReactNode }) {
-  return (
-    <Hal id={id} t={t} className="bidang">
-      {children}
-      <i className="sorot" aria-hidden="true" />
-      <div className="kaki"><b>Work Table</b><b>No. {no}</b></div>
-    </Hal>
-  )
-}
-
-
-/* ───── unsur skena ───── */
-function Pita({ t, balik }: { t: T; balik?: boolean }) {
-  const satu = d.ticker.map((x) => <span key={x.en}>{t(x)} <b>★</b></span>)
-  return (
-    <div className={`pita-jalan ${balik ? 'balik' : ''}`} aria-hidden="true">
-      <div>{satu}{satu}{satu}{satu}</div>
-    </div>
-  )
-}
-const Stiker = ({ children, className = '' }: { children: ReactNode; className?: string }) => <span className={`stiker ${className}`}>{children}</span>
-const Coret = ({ jenis, className = '' }: { jenis: 'bintang' | 'panah' | 'gelung' | 'garis'; className?: string }) => (
-  <svg className={`coret ${jenis} ${className}`} viewBox="0 0 120 80" aria-hidden="true">
-    <path pathLength={1} d={{
-      bintang: 'M60 6 68 32 96 36 72 50 80 76 60 58 38 74 46 48 24 34 52 32Z',
-      panah: 'M8 64C30 10 70 4 100 34M100 34 78 32M100 34 96 12',
-      gelung: 'M8 50C20 10 70 10 62 44C56 66 34 46 54 30C76 14 108 30 112 58',
-      garis: 'M6 46C34 30 52 62 78 44C90 36 104 42 114 34',
-    }[jenis]} />
-  </svg>
-)
-const Polaroid = ({ src, label, rot, d: ms = 0, className = '' }: { src: string; label: string; rot: number; d?: number; className?: string }) => (
-  <figure className={`polaroid muncul ${className}`} style={{ ...tunda(ms), '--r': `${rot}deg` } as CSSProperties}>
-    <img src={img(src)} alt={label} />
-    <figcaption>{label}</figcaption>
-  </figure>
+/** nama lengkap dengan nama panggilan disorot */
+const Nama = () => (
+  <>{d.profile.first} <mark>{d.profile.nick}</mark> {d.profile.last}</>
 )
 
-function Beranda({ t, id, kata, anak }: { t: T; id: string; kata: ReactNode; anak?: ReactNode }) {
-  return (
-    <Hal id={id} t={t} className="beranda">
-      <Coret jenis="bintang" className="c1" />
-      <Coret jenis="gelung" className="c2" />
-      <Stiker className="s1">Gen Z<br />in the kitchen</Stiker>
-      <Stiker className="s2">Medan ✈ Hong Kong</Stiker>
-      <div className="seleksi muncul">
-        {[1, 2, 3, 4, 5, 6].map((i) => <i key={i} />)}
-        {kata}
-        <Kursor />
-      </div>
-      {anak}
-      <p className="tanda">
-        <span>{d.profile.city}</span>
-        <span>{d.profile.name}</span>
-        <span>{d.profile.email}</span>
-      </p>
-    </Hal>
-  )
-}
-
-function Kontak({ t }: { t: T }) {
-  return (
-    <p className="kontak-baris">
-      <a href={d.profile.wa} target="_blank" rel="noreferrer"><img src="/ikon/whatsapp.svg" alt="WhatsApp" />{d.profile.phone}</a>
-      <a href={`mailto:${d.profile.email}`}><img src="/ikon/gmail.svg" alt="Email" />{d.profile.email}</a>
-      <a href={d.profile.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>
-      <a className="unduh" href={d.profile.cv} download>{t(d.ui.cv)} ↓</a>
-    </p>
-  )
-}
-
-function Halaman({ t }: { t: T }) {
+function Halaman({ t }: { t: T; cetak: () => void }) {
   return (
     <>
-      <Beranda t={t} id="beranda" kata={<h1 aria-label="Portfolio"><Huruf text="Portfolio" at={[4, 5, 7]} /></h1>} />
-
-      <Hal id="tentang" t={t} className="tentang">
-        <figure>
-          <Coret jenis="bintang" className="c3" />
-          <img className="muncul" src="/profil.png" alt={d.profile.name} />
-          <figcaption>{t(d.ui.hello)}<br /><b>{d.profile.name}</b></figcaption>
+      <Bagian id="beranda" className="beranda">
+        <Bunga className="b1" />
+        <Kilau className="k1" />
+        <span className="tempel t2" aria-hidden="true">let me cook</span>
+        <div className="sampul">
+          <span className="tempel t1" aria-hidden="true">MDN ✈ HKG</span>
+          <p className="jurusan muncul">{t(d.profile.role)}</p>
+          <h1 className="muncul" style={tunda(80)}><span>{d.profile.year}</span>{t(d.ui.folio)}</h1>
+          <p className="nama muncul" style={tunda(160)}><Nama /></p>
+          <p className="motto muncul" style={tunda(220)}>{t(d.ui.nickname)} <b>{d.profile.nick}</b></p>
+          <p className="tombol muncul" style={tunda(280)}>
+            <a className="utama" href="#magang">{t(d.ui.see)} →</a>
+            <a href={d.profile.cv} download>{t(d.ui.cv)} ↓</a>
+          </p>
+          <ul className="fakta">{d.facts.map((f, i) => <li key={f.en} className="muncul" style={tunda(360 + i * 110)}>{t(f)}</li>)}</ul>
+        </div>
+        <figure className="orang muncul" style={tunda(160)}>
+          <img src="/profil.png" alt={d.profile.name} />
         </figure>
-        <div className="muncul" style={tunda(120)}>
-          <h2 className="besar" aria-label="About me"><Huruf text="About me" at={[6, 7]} /></h2>
-          <p className="paragraf">{t(d.bio)}</p>
-          <div className="dua">
-            <div>
-              <h3>{t(d.ui.experience)}</h3>
-              <ul>{d.jobs.map((j) => (<li key={j.at}><b>{t(j.when)}</b><span>{t(j.role)}<br /><small>{j.at}</small></span></li>))}</ul>
-            </div>
-            <div>
-              <h3>{t(d.ui.education)}</h3>
-              {d.education.map((e) => <p key={e.at}>{t(e.what)}<br /><small>{e.at}{e.when && ` · ${e.when}`}</small></p>)}
-              <h3>{t(d.ui.skill)}</h3>
-              <p className="chip">{d.skills.map((s) => <span key={s.en}>{t(s)}</span>)}</p>
-            </div>
+      </Bagian>
+
+      <Bagian id="tentang" className="tentang">
+        <Bunga className="b2" />
+        <Judul kecil="About">{t(d.ui.aboutTitle)}</Judul>
+        <div className="dua">
+          <figure className="bingkai muncul"><img src="/koki.png" alt={d.profile.name} /></figure>
+          <div>
+            <h3 className="besar muncul"><Nama /></h3>
+            <p className="bio muncul">{t(d.bio)}</p>
+            <h4 className="garis muncul">{t(d.ui.details)}</h4>
+            <dl className="rinci muncul">
+              <div><dt>{t(d.ui.nickname)}</dt><dd><mark>{d.profile.nick}</mark></dd></div>
+              <div><dt>{t(d.ui.edu)}</dt><dd>Politeknik Pariwisata Medan</dd></div>
+              <div><dt>WhatsApp</dt><dd>{d.profile.phone}</dd></div>
+              <div><dt>Email</dt><dd>{d.profile.email}</dd></div>
+            </dl>
           </div>
-          <Kontak t={t} />
         </div>
-      </Hal>
+      </Bagian>
 
-      <Pita t={t} />
+      <div className="jalan" aria-hidden="true">
+        <p>{`${t(d.ticker)} · `.repeat(8)}</p>
+        <p>{`${t(d.ticker2)} · `.repeat(4)}</p>
+      </div>
 
-      <Hal id="meja" t={t} className="meja">
-        <h2 className="raksasa muncul" aria-label="Work Table"><Huruf text="Work Table" /></h2>
-        <img className="orang muncul" style={tunda(150)} src="/koki.png" alt="" />
-        <nav>
-          <a href="#magang">Hotel<br />01. internship</a>
-          <a href="#event">Event<br />02. organizer</a>
-          <a href="#kuliner">Culinary<br />03. art</a>
-        </nav>
-      </Hal>
-
-      <Bidang id="magang" t={t} no="01"><h2 className="pita muncul" aria-label="Hospitality"><Huruf text="Hospitality" at={[0, 5, 10]} /></h2></Bidang>
-
-      <Hal id="hongkong" t={t} className="hasil">
-        <div className="muncul">
-          <h2 className="besar" aria-label="Hong Kong diary"><Huruf text="Hong Kong" /><br /><Huruf text="Diary" mulai={9} /></h2>
-          <p className="paragraf"><b>{d.hk.place}</b> · {t(d.hk.when)}</p>
-          <p className="paragraf">{t(d.hk.text)}</p>
-          <span className="pil">INTERNSHIP</span>
-          <Coret jenis="panah" className="c4" />
+      <Bagian id="pendidikan">
+        <Judul kecil="Education">{t(d.ui.eduTitle)}</Judul>
+        <div className="dua wisuda">
+          <figure className="polaroid muncul">
+            <img src={img('wisuda')} alt={t(d.education.statement)} />
+            <figcaption>{t(d.ui.graduated)}</figcaption>
+          </figure>
+          <div>
+            <p className="pernyataan muncul">{t(d.education.statement)}</p>
+            <p className="angka muncul"><span><b>3,98</b> {t(d.ui.edu) === 'Education' ? 'GPA' : 'IPK'}</span><span><b>2026</b> {t(d.ui.graduated)}</span></p>
+            <ul className="riwayat-sekolah">
+              {d.education.list.map((e) => (
+                <li key={e.at} className="muncul"><b>{e.at}</b><span>{t(e.what)}{e.when && ` · ${e.when}`}</span></li>
+              ))}
+            </ul>
+          </div>
         </div>
-        <div className="tumpuk">
-          <Polaroid src="hk-depan" label="St. Regis, 2025" rot={-6} className="depan" />
-          <Polaroid src="hk-2" label="plating" rot={8} d={160} className="kecil" />
-        </div>
-      </Hal>
+      </Bagian>
 
-      <Hal id="kolase" t={t} className="kolase" sudut={false} kepala={false}>
-        <div className="miring" aria-hidden="true">
-          {Array.from({ length: 30 }, (_, i) => ['hk-1', 'kanape-1', 'hk-3', 'masak', 'kanape-3', 'hk-4', 'kanape-2', 'hk-2', 'kanape-6', 'hk-5', 'kanape-4'][(i * 4) % 11]).map((n, i) => <img key={i} src={img(n)} alt="" />)}
-        </div>
-        <p className="kredit"><Stiker>kitchen mode: ON</Stiker></p>
-      </Hal>
-
-      <Hal id="dapur" t={t} sudut={false} kepala={false}>
-        <div className="judul-baris"><h2 className="sedang muncul" aria-label="Kitchen Diary"><Huruf text="Kitchen" /><br /><Huruf text="Diary" mulai={7} /></h2><p>{t(d.diary)}</p></div>
-        <Kisi nama={['hk-1', 'hk-2', 'hk-3', 'hk-4', 'hk-5', 'hk-tim', 'kanape-5', 'masak']} tinggi="hk-depan" />
-      </Hal>
-
-      <Hal id="hotel" t={t} className="hotel">
-        <ol className="kartu">
-          {d.stages.map((s, i) => (
-            <li key={s.place} className="muncul" style={tunda(i * 130)}>
-              <img src={img(s.img)} alt={s.place} />
-              <h3>No. {i + 1}</h3>
-              <p><b>{s.place}</b><br /><em>{t(s.when)}</em><br />{t(s.text)}</p>
-            </li>
-          ))}
-        </ol>
-      </Hal>
-
-      <Pita t={t} balik />
-
-      <Bidang id="event" t={t} no="02"><h2 className="pita muncul" aria-label="Event Organizer"><Huruf text="Event" /><br /><Huruf text="Organizer" at={[0, 5, 8]} mulai={5} /></h2></Bidang>
-
-      <Hal id="wedding" t={t} className="sinema">
-        <div className="tumpuk">
-          <Polaroid src="wo" label="wedding organizer" rot={-7} className="depan" />
-          <Polaroid src="media" label="media kreatif" rot={7} d={160} className="kecil" />
-        </div>
-        <div className="muncul" style={tunda(140)}>
-          <h2 className="besar" aria-label="Wedding and Events"><Huruf text="Wedding" /><br /><Huruf text="& Events" mulai={7} /></h2>
-          <p className="paragraf">{t(d.wo)}</p>
-          <Coret jenis="garis" />
-        </div>
-      </Hal>
-
-      <Hal id="organisasi" t={t} className="riwayat" kepala={false}>
-        <div className="tiga cuplikan">
-          {d.orgs.map((o, i) => (<figure key={o.img} className="muncul" style={tunda(i * 110)}><img src={img(o.img)} alt={t(o.t)} /><figcaption>{t(o.t)}</figcaption></figure>))}
-        </div>
-        <div className="bawah">
-          <div className="muncul"><h2 className="sedang" aria-label="History"><Huruf text="History" /></h2><p className="paragraf">{t(d.story)}</p></div>
-          <p className="nama muncul" style={tunda(150)} aria-label={d.profile.nick}><Huruf text={d.profile.nick} at={[0, 3]} /></p>
-        </div>
-      </Hal>
-
-      <Bidang id="kuliner" t={t} no="03"><h2 className="pita muncul" aria-label="Culinary Art"><Huruf text="Culinary" /><br /><Huruf text="Art" at={[0, 2]} mulai={8} /></h2></Bidang>
-
-      <Hal id="juara" t={t} className="majalah">
-        <div className="buku muncul">
-          <img src={img('mangan')} alt="Mangan Experience" />
-          <div className="sampul"><img src={img('juara')} alt={t(d.winner.title)} /></div>
-          <Stiker className="s3">#1 winner</Stiker>
-        </div>
-        <h2 className="sedang muncul" aria-label={t(d.winner.title)}><Huruf text={t(d.winner.title)} /></h2>
-        <p className="paragraf">{t(d.winner.text)}</p>
-      </Hal>
-
-      <Hal id="kanape" t={t} sudut={false} kepala={false}>
-        <div className="judul-baris"><h2 className="sedang muncul" aria-label="The Canape"><Huruf text="The" /><br /><Huruf text="Canapé" mulai={3} /></h2><p>{t(d.canape)}</p></div>
-        <Kisi nama={['kanape-1', 'kanape-2', 'kanape-3', 'kanape-4', 'kanape-5', 'kanape-6', 'tim-lomba', 'juara']} tinggi="kanape-tinggi" />
-      </Hal>
-
-      <Hal id="sertifikat" t={t} className="sertifikat">
-        <h2 className="sedang muncul" aria-label={t(d.ui.certs)}><Huruf text={t(d.ui.certs)} /></h2>
-        <ul>
-          {d.certs.map((c, i) => (
-            <li key={c.img} className="muncul" style={tunda(i * 110)}>
-              <a href={img(c.img)} target="_blank" rel="noreferrer"><img src={img(c.img)} alt={`${t(c.t)} – ${c.by}`} /></a>
-              <p><b>{t(c.t)}</b><br />{c.by} · {c.when}</p>
+      <Bagian id="daftar" className="daftar">
+        <Bunga className="b3" />
+        <Judul kecil="Portfolio">{t(d.ui.toc)}</Judul>
+        <ul className="folder">
+          {d.toc.map((f, i) => (
+            <li key={f.id} className="muncul" style={tunda(i * 110)}>
+              <a href={`#${f.id}`}><i aria-hidden="true" /><b>{t(f.t)}</b></a>
             </li>
           ))}
         </ul>
-      </Hal>
+      </Bagian>
 
-      <Pita t={t} />
+      <Bagian id="magang" className="pengalaman">
+        <Judul kecil="Internships">{t(d.ui.internTitle)}</Judul>
+        <ol className="linimasa">
+          {d.interns.map((j, i) => (
+            <li key={j.company}>
+              <i className="titik" aria-hidden="true" />
+              <article className="kartu sorotan muncul">
+                <p className="lencana">{i + 1} · {t(j.badge)}</p>
+                <p className="instansi">{j.company}</p>
+                <h3>{t(j.role)}</h3>
+                <p className="waktu">{t(j.when)}</p>
+                <ul className="poin">{j.points.map((p) => <li key={p.en}>{t(p)}</li>)}</ul>
+              </article>
+              <figure className={`foto-magang muncul ${j.photo.startsWith('sert') ? 'sert' : ''}`}><img src={img(j.photo)} alt={j.company} /></figure>
+            </li>
+          ))}
+        </ol>
+      </Bagian>
 
-      <Beranda t={t} id="penutup" kata={<h2 aria-label="Thank you"><Huruf text="Thankyou" at={[5, 6, 7]} /></h2>} anak={<Kontak t={t} />} />
+      <Bagian id="dapur" className="dapur">
+        <Judul kecil="The St. Regis Hong Kong">{t(d.ui.kitchen)}</Judul>
+        <p className="catatan muncul">{t(d.kitchenNote)}</p>
+        <div className="galeri-dapur">{d.kitchen.map((n, i) => <img key={n} className="muncul" style={tunda((i % 4) * 90)} src={img(n)} alt="" />)}</div>
+      </Bagian>
+
+      <Bagian id="kerja" className="kerja">
+        <Judul kecil="Work">{t(d.ui.workTitle)}</Judul>
+        <div className="baris-kerja">
+          {d.jobs.map((j, i) => (
+            <article key={j.company} className={`kartu sorotan muncul ${j.photo ? 'berfoto' : ''}`} style={tunda(i * 130)}>
+              {j.photo && <img src={img(j.photo)} alt={j.company} />}
+              <div>
+                <p className="instansi">{j.company}</p>
+                <h3>{t(j.role)}</h3>
+                <p className="waktu">{t(j.when)}</p>
+                <ul className="poin">{j.points.map((p) => <li key={p.en}>{t(p)}</li>)}</ul>
+              </div>
+            </article>
+          ))}
+        </div>
+      </Bagian>
+
+      <Bagian id="keahlian" className="keahlian">
+        <Judul kecil="Skills">{t(d.ui.skillTitle)}</Judul>
+        <div className="dua-kartu">
+          <article className="kartu muncul">
+            <h3>{t(d.ui.soft)}</h3>
+            <ul className="daftar-skill">{d.soft.map((s) => <li key={s}>{s}</li>)}</ul>
+            <h4>{t(d.ui.digital)}</h4>
+            <ul className="chip">{d.digital.map(([n, ikon]) => <li key={n}>{ikon && <img src={ikon} alt="" />}{n}</li>)}</ul>
+          </article>
+          <article className="kartu muncul" style={tunda(130)}>
+            <h3>{t(d.ui.hard)}</h3>
+            <ul className="daftar-skill">{d.hard.map((s) => <li key={s}>{s}</li>)}</ul>
+          </article>
+        </div>
+      </Bagian>
+
+      <Bagian id="kampus" className="organisasi">
+        <Bunga className="b4" />
+        <Judul kecil="Campus">{t(d.ui.campusTitle)}</Judul>
+        <div className="dua-kartu">
+          {d.campus.map((c, i) => (
+            <article key={c.img} className="kartu muncul kampus" style={tunda(i * 130)}>
+              <img className="atas" src={img(c.img)} alt={t(c.role)} />
+              <p className="lencana">{c.year}</p>
+              <h3>{t(c.role)}</h3>
+              <p className="waktu">{t(c.org)}</p>
+            </article>
+          ))}
+        </div>
+      </Bagian>
+
+      <Bagian id="prestasi" className="prestasi">
+        <Judul kecil="Achievement">{t(d.winner.title)}</Judul>
+        <div className="konfeti muncul" aria-hidden="true">
+          {Array.from({ length: 28 }, (_, i) => <i key={i} style={{ '--x': `${(i * 37) % 100}%`, '--i': i % 9, '--p': `${((i * 53) % 90) - 45}px` } as CSSProperties} />)}
+        </div>
+        <div className="dua juara">
+          <div className="muncul">
+            <p className="lencana">{t(d.winner.role)}</p>
+            <p className="pernyataan">{t(d.winner.text)}</p>
+          </div>
+          <div className="galeri-juara">{d.winner.photos.map((n, i) => <img key={n} className="muncul" style={tunda((i % 3) * 90)} src={img(n)} alt="" />)}</div>
+        </div>
+      </Bagian>
+
+      <Bagian id="sertifikat" className="sertifikat">
+        <Judul kecil="Certificates">{t(d.ui.certTitle)}</Judul>
+        <ul>
+          {d.certs.map((c, i) => (
+            <li key={c.img} className="muncul" style={tunda(i * 100)}>
+              <a href={img(c.img)} target="_blank" rel="noreferrer"><img src={img(c.img)} alt={`${t(c.t)} – ${c.by}`} /></a>
+              <p><b>{t(c.t)}</b><br />{c.by}<br /><small>{t(c.when)}</small></p>
+            </li>
+          ))}
+        </ul>
+      </Bagian>
+
+      <div className="jalan jalan-akhir" aria-hidden="true">
+        <p>{`${t(d.ui.ticker3)} ★ `.repeat(10)}</p>
+      </div>
+
+      <Bagian id="kontak" className="kontak">
+        <div className="ajak">
+          <div className="muncul">
+            <h2>{t(d.ui.connect)}</h2>
+            <p className="ajak-teks">{t(d.ui.invite)}</p>
+            <ul className="kartu-kontak">
+              <li><a href={d.profile.wa} target="_blank" rel="noreferrer"><img src="/ikon/whatsapp.svg" alt="" /><span><small>WhatsApp</small>{d.profile.phone}</span></a></li>
+              <li><a href={`mailto:${d.profile.email}`}><img src="/ikon/gmail.svg" alt="" /><span><small>Email</small>{d.profile.email}</span></a></li>
+              <li><a href={d.profile.linkedin} target="_blank" rel="noreferrer"><i aria-hidden="true">↗</i><span><small>LinkedIn</small>{d.profile.name}</span></a></li>
+              <li><a className="unduh" href={d.profile.cv} download><i aria-hidden="true">↓</i><span><small>CV · PDF</small>{t(d.ui.cv)}</span></a></li>
+            </ul>
+          </div>
+          <figure className="panggung muncul" style={tunda(150)}>
+            <svg className="cincin" viewBox="0 0 200 200" aria-hidden="true">
+              <path id="lingkar-kontak" d="M100 100m-86 0a86 86 0 1 1 172 0a86 86 0 1 1-172 0" fill="none" />
+              <text><textPath href="#lingkar-kontak" textLength="538">CAESAR ✦ CULINARY ARTS ✦ HOSPITALITY ✦ FOOD &amp; BEVERAGE ✦ </textPath></text>
+            </svg>
+            <i className="bulatan" aria-hidden="true" />
+            <img src="/profil.png" alt={d.profile.name} />
+            <span className="tempel s-a" aria-hidden="true">IPK 3,98</span>
+            <span className="tempel s-b" aria-hidden="true">Medan ✈ Hong Kong</span>
+          </figure>
+        </div>
+      </Bagian>
     </>
   )
 }
 
-function Kisi({ nama, tinggi }: { nama: string[]; tinggi: string }) {
+/** tombol asisten: tanya-jawab siap pakai, tidak memanggil AI atau server */
+function Asisten({ t }: { t: T }) {
+  const [buka, setBuka] = useState(false)
+  const [obrol, setObrol] = useState<number[]>([])
   return (
-    <div className="kisi">
-      {nama.map((n, i) => <img key={n} className="muncul" style={tunda((i % 4) * 90)} src={img(n)} alt="" />)}
-      <img className="muncul tinggi" style={tunda(360)} src={img(tinggi)} alt="" />
+    <div className="asisten">
+      {buka && (
+        <div className="panel">
+          <p className="kepala"><b>{t(d.ui.bot)}</b><small>{t(d.ui.botNote)}</small></p>
+          <div className="log" aria-live="polite">
+            <p className="bot">{t(d.ui.botHi)}</p>
+            {obrol.map((i, n) => (
+              <div key={n}>
+                <p className="saya">{t(d.questions[i].q)}</p>
+                <p className="bot">{t(d.questions[i].a)}</p>
+              </div>
+            ))}
+          </div>
+          <div className="pilihan">{d.questions.map((q, i) => <button type="button" key={q.q.en} onClick={() => setObrol((o) => [...o.slice(-3), i])}>{t(q.q)}</button>)}</div>
+        </div>
+      )}
+      <button type="button" className="bulat" aria-expanded={buka} aria-label={t(d.ui.bot)} onClick={() => setBuka(!buka)}>
+        {buka ? '×' : <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5" /></svg>}
+      </button>
     </div>
   )
 }
 
-// dialog cetak browser -> "Simpan sebagai PDF"; ukuran halaman diatur @page di globals.css
-function cetak(lang: Lang) {
-  const judul = document.title
-  document.title = `Portofolio-${d.profile.name.replace(/\s+/g, '-')}-${lang.toUpperCase()}`
-  window.addEventListener('afterprint', () => { document.title = judul }, { once: true })
-  window.print()
-}
-
-/** pembuka: satu maskot koki muncul, mengedip, lalu layar tersobek ke atas */
-function Pembuka({ tutup }: { tutup: () => void }) {
+/** pembuka: nama jatuh huruf demi huruf, pisau chef melintas, layar terbelah dua */
+function Pembuka({ t, tutup }: { t: T; tutup: () => void }) {
+  const isi = (
+    <div className="p-isi">
+      <p className="p-nama">
+        {d.profile.nick.toUpperCase().split('').map((h, i) => <span key={i} style={{ '--i': i } as CSSProperties}>{h}</span>)}
+      </p>
+      <p className="p-peran">{t(d.profile.role)}</p>
+    </div>
+  )
   return (
-    <div className="hai" onClick={tutup} aria-hidden="true">
-      <div className="i-layar">
-        <svg className="i-muka" viewBox="0 0 120 120">
-          <path className="topi" d="M36 52V40c-14-1-18-22-3-25 4-1 8 0 10 2 3-14 31-14 34 0 2-2 6-3 10-2 15 3 11 24-3 25v12z" />
-          <circle cx="60" cy="74" r="40" />
-          <path d="M40 62l12 12M52 62L40 74M38 86q22 22 46 0" />
-          <path className="lidah" d="M58 97q2 16 14 12 8-4 5-17" />
-          <ellipse className="mata" cx="79" cy="68" rx="5" ry="8" />
-          <path className="kedip" d="M70 68q9-9 18 0" />
-        </svg>
-      </div>
+    <div className="pembuka" onClick={tutup} aria-hidden="true">
+      <div className="belah atas">{isi}</div>
+      <div className="belah bawah">{isi}</div>
+      <i className="sayatan" />
+      <svg className="pisau" viewBox="0 0 300 70">
+        <path d="M4 38 C60 10 150 8 196 14 L196 46 C130 52 60 50 4 38Z" fill="#fff" stroke="#16324a" strokeWidth="5" strokeLinejoin="round" />
+        <path d="M24 37 C80 28 140 25 188 26" fill="none" stroke="#9fd0f2" strokeWidth="4" strokeLinecap="round" />
+        <rect x="196" y="12" width="96" height="34" rx="14" fill="#16324a" />
+        <circle cx="222" cy="29" r="5" fill="#fff" />
+        <circle cx="262" cy="29" r="5" fill="#fff" />
+      </svg>
     </div>
   )
 }
 
 export default function Portfolio() {
   const [lang, setLang] = useState<Lang>('id')
-  const [intro, setIntro] = useState(true)
+  const [muat, setMuat] = useState(true)
+  const [aktif, setAktif] = useState('beranda')
+  const [menu, setMenu] = useState(false)
   const t: T = (v) => v[lang]
 
   useEffect(() => {
     if (localStorage.getItem('lang') === 'en') setLang('en')
   }, [])
 
-  // gerak: unsur .muncul meluncur masuk saat terlihat, kolase bergeser mengikuti guliran
+  // gerak: unsur muncul dari buram saat terlihat, garis linimasa terisi, menu menandai bagian aktif
   useEffect(() => {
     const html = document.documentElement
-    const paksa = new URLSearchParams(location.search).has('intro') // pratinjau di komputer yang mematikan animasi
+    const paksa = new URLSearchParams(location.search).has('intro')
     const diam = !paksa && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (diam || (!paksa && (window.scrollY > 40 || location.hash))) setIntro(false)
-    if (diam) return
-    html.classList.add('gerak')
-    const io = new IntersectionObserver((es) => es.forEach((e) => {
-      const kls = e.target.classList.contains('hal') ? 'aktif' : 'tampak'
-      if (e.intersectionRatio >= 0.12 || (e.isIntersecting && e.intersectionRect.height > 120)) e.target.classList.add(kls)
-      else if (!e.isIntersecting) e.target.classList.remove(kls) // keluar layar: siap diputar lagi
-    }), { threshold: [0, 0.12, 0.3] })
-    const bagian = Array.from(document.querySelectorAll<HTMLElement>('.hal'))
-    document.querySelectorAll('.hal, .muncul').forEach((el) => io.observe(el))
+    if (diam || (!paksa && (window.scrollY > 40 || location.hash))) setMuat(false)
+    let io: IntersectionObserver | null = null
+    if (!diam) {
+      html.classList.add('gerak')
+      io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('tampak'); io!.unobserve(e.target) } }), { threshold: 0.12 })
+      document.querySelectorAll('.muncul').forEach((el) => io!.observe(el))
+    }
     let bingkai = 0
     const hitung = () => {
       bingkai = 0
-      const h = window.innerHeight
-      for (const s of bagian) {
-        const r = s.getBoundingClientRect()
-        if (r.bottom < 0 || r.top > h) continue
-        const q = (r.top + r.height / 2 - h / 2) / h // 0 saat bagian di tengah layar
-        s.style.setProperty('--p', String(Math.max(-1, Math.min(1, q)).toFixed(3)))
+      let kini = 'beranda'
+      for (const [id] of NAV) {
+        const el = document.getElementById(id)
+        if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.4) kini = id
+      }
+      setAktif(kini)
+      const g = document.querySelector<HTMLElement>('.linimasa')
+      if (g) {
+        const r = g.getBoundingClientRect()
+        g.style.setProperty('--isi', String(Math.max(0, Math.min(1, (window.innerHeight * 0.6 - r.top) / r.height)).toFixed(3)))
       }
     }
-    const geser = () => { if (!bingkai) bingkai = requestAnimationFrame(hitung) }
-    window.addEventListener('scroll', geser, { passive: true })
-    window.addEventListener('resize', geser)
+    const gulir = () => { if (!bingkai) bingkai = requestAnimationFrame(hitung) }
+    window.addEventListener('scroll', gulir, { passive: true })
     hitung()
-    return () => { io.disconnect(); cancelAnimationFrame(bingkai); window.removeEventListener('scroll', geser); window.removeEventListener('resize', geser); html.classList.remove('gerak') }
+    return () => { io?.disconnect(); cancelAnimationFrame(bingkai); window.removeEventListener('scroll', gulir); html.classList.remove('gerak') }
   }, [])
 
   useEffect(() => {
-    if (!intro) return
-    const selesai = () => setIntro(false)
-    const tombol = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Enter') selesai() }
-    const w = setTimeout(selesai, 2400)
-    window.addEventListener('keydown', tombol)
-    return () => { clearTimeout(w); window.removeEventListener('keydown', tombol) }
-  }, [intro])
+    if (!muat) return
+    const w = setTimeout(() => setMuat(false), 2900)
+    return () => clearTimeout(w)
+  }, [muat])
 
-  const ganti = () => {
-    const n = lang === 'id' ? 'en' : 'id'
-    setLang(n)
-    localStorage.setItem('lang', n)
-    document.documentElement.lang = n
+  const gantiBahasa = () => { const n = lang === 'id' ? 'en' : 'id'; setLang(n); localStorage.setItem('lang', n); document.documentElement.lang = n }
+  const cetak = () => {
+    const judul = document.title
+    document.title = `Portofolio-${d.profile.name.replace(/\s+/g, '-')}-${lang.toUpperCase()}`
+    window.addEventListener('afterprint', () => { document.title = judul }, { once: true })
+    window.print()
   }
-  const links: [string, d.L][] = [['tentang', d.ui.about], ['magang', d.ui.intern], ['event', d.ui.event], ['kuliner', d.ui.culinary], ['sertifikat', d.ui.certs], ['penutup', d.ui.contact]]
 
   return (
     <>
-      {intro && <Pembuka tutup={() => setIntro(false)} />}
+      {muat && <Pembuka t={t} tutup={() => setMuat(false)} />}
       <header className="menu">
-        <a href="#beranda" className="merek">{d.profile.nick}</a>
-        <nav>{links.map(([id, l]) => <a key={id} href={`#${id}`}>{t(l)}</a>)}</nav>
-        <button onClick={ganti} aria-label="Ganti bahasa / Switch language">{lang === 'id' ? 'EN' : 'ID'}</button>
-        <button className="pdf" onClick={() => cetak(lang)} title={t(d.ui.pdf)} aria-label={t(d.ui.pdf)}>PDF</button>
+        <a href="#beranda" className="merek">{d.profile.nick}.</a>
+        <nav className={menu ? 'buka' : ''}>
+          {NAV.map(([id, l]) => <a key={id} href={`#${id}`} className={aktif === id ? 'aktif' : ''} onClick={() => setMenu(false)}>{t(l)}</a>)}
+        </nav>
+        <button type="button" onClick={gantiBahasa} aria-label="Ganti bahasa / Switch language">{lang === 'id' ? 'EN' : 'ID'}</button>
+        <button type="button" className="pdf" onClick={cetak} title={t(d.ui.pdf)}>PDF</button>
         <a className="cv" href={d.profile.cv} download>CV ↓</a>
+        <button type="button" className="burger" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>≡</button>
       </header>
-      {/* key={lang}: judul diputar ulang saat bahasa diganti */}
-      <main className={intro ? 'tahan' : ''}>
-        <Halaman t={t} />
-        <footer>{d.profile.name} · {d.profile.year}</footer>
+      <main className={muat ? 'tahan' : ''}>
+        <Halaman t={t} cetak={cetak} />
+        <footer className="tutup">
+          <p className="tutup-nama">{d.profile.nick}.</p>
+          <p>{d.profile.name} · {t(d.profile.role)} · {d.profile.year}</p>
+          <a href="#beranda">{t(d.ui.up)} ↑</a>
+        </footer>
       </main>
+      <Asisten t={t} />
     </>
   )
 }
